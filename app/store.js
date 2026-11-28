@@ -117,6 +117,42 @@ export function spendingByCategory() {
   })).sort((a, b) => b.spent - a.spent);
 }
 
+// The month split into four weeks (1–7, 8–14, 15–21, 22–end), each with
+// its income, spending, saving, what is left, how many transactions it
+// holds and its biggest spending category. Derived live from the same
+// transactions as monthTotals, so the four weeks always add up to it.
+export function weeklySummary() {
+  const ranges = [
+    { label: '1–7 Nov', from: 1, to: 7 },
+    { label: '8–14 Nov', from: 8, to: 14 },
+    { label: '15–21 Nov', from: 15, to: 21 },
+    { label: '22–30 Nov', from: 22, to: 31 },
+  ];
+  return ranges.map((range) => {
+    let income = 0;
+    let spent = 0;
+    let saved = 0;
+    let count = 0;
+    const byCategory = new Map();
+    for (const t of state.transactions) {
+      const day = Number(String(t.date).slice(8, 10));
+      if (!Number.isFinite(day) || day < range.from || day > range.to) continue;
+      count += 1;
+      if (t.type === 'income') income += t.amount;
+      else if (t.type === 'savings') saved += t.amount;
+      else {
+        spent += t.amount;
+        byCategory.set(t.category, (byCategory.get(t.category) || 0) + t.amount);
+      }
+    }
+    let top = null;
+    for (const [id, amount] of byCategory) {
+      if (!top || amount > top.amount) top = { id, name: categoryName(id), amount };
+    }
+    return { label: range.label, income, spent, saved, left: income - spent - saved, count, top };
+  });
+}
+
 export function sixMonthTrend() {
   const now = monthTotals();
   return [
