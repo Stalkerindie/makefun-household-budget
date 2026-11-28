@@ -17,6 +17,7 @@ import {
   spendingByCategory,
   state,
   updateTransaction,
+  weeklySummary,
 } from './store.js';
 import { donutChart, donutLegend, money, progressBar, progressClass, trendChart } from './charts.js';
 
@@ -93,6 +94,41 @@ function budgetRow(row, withLimitForm) {
   </div>`;
 }
 
+function weeklySection() {
+  const weeks = weeklySummary();
+  const maxSpent = Math.max(...weeks.map((w) => w.spent), 0);
+  const heaviest = weeks.reduce((best, w) => (w.spent > (best ? best.spent : 0) ? w : best), null);
+  // Average in whole cents, so the figure rounds the way money does.
+  const average = Math.round(weeks.reduce((sum, w) => sum + Math.round(w.spent * 100), 0) / weeks.length) / 100;
+  const drawingWeeks = weeks.filter((w) => w.left < 0).length;
+  const blocks = weeks.map((w) => {
+    const width = maxSpent > 0 ? (w.spent / maxSpent) * 100 : 0;
+    const topLine = w.top
+      ? `Top spend: ${esc(w.top.name)} ${money(w.top.amount)}`
+      : 'No spending this week';
+    return `<div class="week">
+      <div class="week-top"><span class="week-label">${w.label}</span><span class="week-count">${w.count} ${w.count === 1 ? 'transaction' : 'transactions'}</span></div>
+      <div class="week-spent">${money(w.spent)} <small>spent</small></div>
+      <div class="bar" role="img" aria-label="${w.label} spending ${money(w.spent)}"><span class="${w === heaviest && w.spent > 0 ? 'near' : ''}" style="width:${width.toFixed(1)}%"></span></div>
+      <ul class="week-figs">
+        <li><span>Income</span><strong>${money(w.income)}</strong></li>
+        <li><span>Saved</span><strong>${money(w.saved)}</strong></li>
+        <li><span>Left</span><strong class="${w.left < 0 ? 'neg' : ''}">${money(w.left)}</strong></li>
+      </ul>
+      <p class="week-top-cat">${topLine}</p>
+    </div>`;
+  }).join('');
+  const insight = heaviest && heaviest.spent > 0
+    ? `Heaviest week: ${heaviest.label} at ${money(heaviest.spent)} spent${heaviest.top ? `, led by ${esc(heaviest.top.name)} (${money(heaviest.top.amount)})` : ''}. Average weekly spend is ${money(average)}${drawingWeeks > 0 ? `, and ${drawingWeeks} of the ${weeks.length} weeks spend more than they bring in` : ''}.`
+    : 'Add a transaction and each week fills in here.';
+  return `<section class="card weekly" aria-label="Weekly summary">
+      <h2>Week by week</h2>
+      <p class="sub">November in four weeks: what came in, what went out, and what each week left. Updates with every transaction.</p>
+      <div class="week-grid">${blocks}</div>
+      <p class="weekly-note">${insight}</p>
+    </section>`;
+}
+
 function goalBlock(goal, withForm) {
   const pct = goal.target > 0 ? Math.min(100, (goal.saved / goal.target) * 100) : 0;
   const form = withForm
@@ -134,6 +170,7 @@ export function renderDashboard() {
       <div class="stat left"><div class="label">Left to spend</div><div class="value">${money(totals.left)}</div><div class="note">After spending and saving</div></div>
       <div class="stat saved"><div class="label">Saved</div><div class="value">${money(totals.saved)}</div><div class="note">${totals.income > 0 ? Math.round((totals.saved / totals.income) * 100) : 0}% of income put aside</div></div>
     </section>
+    ${weeklySection()}
     <section class="grid-side">
       <div class="card">
         <h2>Where the money went</h2>
