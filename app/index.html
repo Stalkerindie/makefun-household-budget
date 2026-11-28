@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NestLedger — Household Budget</title>
+<meta name="description" content="NestLedger is a household budget site: this month at a glance, transactions, category budgets, savings goals, a six-month trend and simple money calculators.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">NestLedger<small>Household budget</small></span>
+  </a>
+  <nav class="mainnav" aria-label="Sections">
+    <a href="#/" data-nav="dashboard">Overview</a>
+    <a href="#/transactions" data-nav="transactions">Transactions</a>
+    <a href="#/budget" data-nav="budget">Budget</a>
+    <a href="#/goals" data-nav="goals">Goals &amp; trend</a>
+    <a href="#/tools" data-nav="tools">Calculators</a>
+  </nav>
+</header>
+<main id="app" class="page"></main>
+<footer class="footer">
+  <p>Your figures stay in this browser — NestLedger saves them in local storage and never sends them anywhere. The household shown is demo data: edit it, add your own, or reset it.</p>
+  <button type="button" id="reset-demo" class="btn btn-ghost">Reset demo data</button>
+</footer>
+</body>
+</html>
